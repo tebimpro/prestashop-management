@@ -45,11 +45,11 @@ echo "base: $url   key: ${key:0:4}****${key: -2}"
 - **Missing URL** → ask the user for it.
 - **Missing key** → do **not** ask the user to paste it into the chat. Point them to
   the plugin config field `PRESTASHOP_TOKEN`, or to `export PRESTASHOP_TOKEN=…` in
-  their own shell / a `chmod 600` `.env` that you load with `set -a; . ./.env; set +a`.
+  their own shell before starting the agent.
   No key yet → walk them through `token-setup.md`.
 - When you must show the key, show only the mask: first 4 chars + `****` + last 2.
 - Never run curl with `-v`, `--trace` or `-u KEY:` — they print or expose the key.
-  Always authenticate with `-K .psctl/curlrc`.
+  Always authenticate with `--config .psctl/curlrc`.
 - Key rotated? Re-run this block.
 
 ## 2. Helpers — paste at the top of every shell call or batch script
@@ -62,7 +62,7 @@ B=$(cat .psctl/base); C=.psctl/curlrc
 # ps_req METHOD PATH [curl args...] — read. Prints XML; fails on HTTP >= 400.
 ps_req() {
   local a=("$@") code; local m="${a[0]}" p="${a[1]#/}"; shift 2
-  code=$(curl -sS -g -K "$C" -X "$m" -o .psctl/last.xml -w '%{http_code}' "$@" "$B/$p") || code=000
+  code=$(curl -sS -g --config "$C" -X "$m" -o .psctl/last.xml -w '%{http_code}' "$@" "$B/$p") || code=000
   if [ "$code" = 000 ] || [ "$code" -ge 400 ]; then
     cat .psctl/last.xml >&2 2>/dev/null; printf '\nHTTP %s\n' "$code" >&2; return 1
   fi
@@ -83,11 +83,11 @@ ps_mut() {
     local base n=1
     base=".psctl/snapshots/$(date -u +%Y%m%dT%H%M%SZ)-$(printf '%s' "$p" | tr '/ ?&=' '_____')"
     snap="$base.xml"; while [ -e "$snap" ]; do snap="$base-$n.xml"; n=$((n+1)); done
-    curl -sSf -g -K "$C" -o "$snap" "$B/$p" 2>/dev/null && [ -s "$snap" ] || { rm -f "$snap"; snap=-; }
+    curl -sSf -g --config "$C" -o "$snap" "$B/$p" 2>/dev/null && [ -s "$snap" ] || { rm -f "$snap"; snap=-; }
   fi
   local args=(-X "$m")
   [ -n "$body" ] && args+=(-H 'Content-Type: text/xml' --data-binary "@$body")
-  code=$(curl -sS -g -K "$C" "${args[@]}" "$@" -o .psctl/last.xml -w '%{http_code}' "$B/$p") || code=000
+  code=$(curl -sS -g --config "$C" "${args[@]}" "$@" -o .psctl/last.xml -w '%{http_code}' "$B/$p") || code=000
   printf '%s\t%s\t%s\tHTTP=%s\tsnapshot=%s\n' \
     "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$m" "$p" "$code" "$snap" >> .psctl/audit.log
   if [ "$code" = 000 ] || [ "$code" -ge 400 ]; then
@@ -100,7 +100,7 @@ ps_mut() {
 Rules:
 - **Every** `POST`/`PUT`/`DELETE` goes through `ps_mut` — never a bare `curl -X PUT`.
   That is what guarantees the audit line and the rollback snapshot.
-- Reads use `ps_req` (or plain `curl -K .psctl/curlrc`).
+- Reads use `ps_req` (or plain `curl --config .psctl/curlrc`).
 - `-g` disables curl's URL globbing so `[` `]` in paths survive.
 - Query parameters go through `-G --data-urlencode 'key=value'`: the key stays raw
   (so `filter[name]` works), the value is URL-encoded — including UTF-8

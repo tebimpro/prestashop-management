@@ -76,7 +76,6 @@ ps_req GET orders/42                           # one record
 ps_mut PUT products/42 .psctl/work/p42.xml     # PUT (snapshot + audit line first)
 ps_mut DELETE products/42                      # DELETE (snapshot + audit line first)
 tail -n 50 .psctl/audit.log                    # last 50 mutations
-PSCTL_DRY_RUN=1 bash .psctl/work/change.sh     # preview a batch, send nothing
 ```
 
 Full API notes: [`references/webservice-api.md`](skills/controlling-tebim-prestashop/references/webservice-api.md) · Key setup: [`references/token-setup.md`](skills/controlling-tebim-prestashop/references/token-setup.md) · Batch/rollback/reporting: [`references/operating-policies.md`](skills/controlling-tebim-prestashop/references/operating-policies.md)

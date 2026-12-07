@@ -141,5 +141,5 @@ nothing; `ps_req GET "" >/dev/null && echo ok` checks a live store.
 - **403** — the key lacks that resource/method in its permission grid.
 - **404 on /api** — the host must route `/api` (URL rewriting / `.htaccess` / nginx rules).
 - **Writes rejected** — body must be valid webservice XML; start from `schema=blank` or the current record; drop read-only fields.
-- **`-v` / `--trace` / `-u KEY:`** — never: they print or expose the key. Use `-K .psctl/curlrc`.
+- **`-v` / `--trace` / `-u KEY:`** — never: they print or expose the key. Use `--config .psctl/curlrc`.
 - **Empty/odd JSON** — don't; PrestaShop JSON is unreliable. This skill uses XML.

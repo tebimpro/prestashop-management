@@ -9,13 +9,7 @@ subset you need to drive a store with the `ps_req` / `ps_mut` helpers from
 ## Authentication
 
 The webservice **key** is the HTTP Basic Auth **username**; the password is
-empty:
-
-```bash
-curl -u "YOUR_KEY:" https://shop.example.com/api/
-```
-
-The helpers do this via `-K .psctl/curlrc` (never put the key on the command line). Keys are created and permission-scoped per resource
+empty. The helpers do this via `--config .psctl/curlrc` (never put the key on the command line). Keys are created and permission-scoped per resource
 and per HTTP method in the back office (see `token-setup.md`).
 
 ## Endpoints & HTTP methods
@@ -26,7 +20,7 @@ and per HTTP method in the back office (see `token-setup.md`).
 | `POST`   | create a record (XML body)      | `ps_mut POST` |
 | `PUT`    | update a record (XML body)      | `ps_mut PUT` |
 | `DELETE` | delete a record                 | `ps_mut DELETE` |
-| `HEAD`   | headers only (rarely needed)    | `curl -K .psctl/curlrc -I …` |
+| `HEAD`   | headers only (rarely needed)    | `curl --config .psctl/curlrc -I …` |
 
 - `GET /api/` → the list of every resource the key may access.
 - `GET /api/<resource>` → list (by default only ids).

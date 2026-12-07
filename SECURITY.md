@@ -12,4 +12,4 @@ Please **do not** open a public issue. Email **contact@tebim.pro** with the subj
 - **Prefer staging** for new batch scripts; always dry-run (`PSCTL_DRY_RUN=1`) against production first.
 - **Keep `.psctl/` out of git** — the audit log and snapshots contain store data (possibly personal data of customers; mind GDPR).
 - **HTTPS only** — the key travels as HTTP Basic Auth.
-- The key is written once into `.psctl/curlrc` (`chmod 600`) and passed to curl with `-K`, so it never appears on a command line, in the process list or in the agent transcript. The skill forbids `curl -v` / `--trace`, which would print the auth header.
+- The key is written once into `.psctl/curlrc` (`chmod 600`) and passed to curl with `--config`, so it never appears on a command line, in the process list or in the agent transcript. The skill forbids `curl -v` / `--trace`, which would print the auth header.
