@@ -5,7 +5,7 @@ Thanks for helping improve PrestaShop Management for AI Agents!
 
 ## Ground rules
 
-- **Markdown and JSON only.** The plugin ships no scripts, binaries, hooks or HTML — the agent runs the documented `curl` snippets itself. Don't add files that start with `#!`, package-manager files, or images other than the plugin icon (PNG).
+- **Markdown and JSON only.** The plugin ships no scripts, binaries, hooks or HTML — the agent runs the documented `curl` snippets itself. Don't add files that start with a shebang, package-manager files, or images other than the plugin icon (PNG).
 - **Keep snippets portable**: bash 3.2 (macOS default) + `curl` only (`xmllint` optional) — no associative arrays, `mapfile`, `${var,,}`, GNU-only `sed -i` (use `sed -i.bak`).
 - **Never weaken the safety model**: every mutation via `ps_mut` (audit log, snapshot before `PUT`/`DELETE`, dry-run), key only in `.psctl/curlrc`, never printed.
 - **No secrets or store data** in issues, PRs or test fixtures.

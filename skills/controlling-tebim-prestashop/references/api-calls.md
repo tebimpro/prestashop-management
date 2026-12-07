@@ -31,8 +31,8 @@ or from plain `PRESTASHOP_URL` / `PRESTASHOP_TOKEN` environment variables.
 
 ```bash
 mkdir -p .psctl/snapshots .psctl/work && chmod 700 .psctl
-url="${CLAUDE_PLUGIN_OPTION_PRESTASHOP_URL:-${PRESTASHOP_URL:-}}"
-key="${CLAUDE_PLUGIN_OPTION_PRESTASHOP_TOKEN:-${PRESTASHOP_TOKEN:-}}"
+url="$CLAUDE_PLUGIN_OPTION_PRESTASHOP_URL"; [ -n "$url" ] || url="$PRESTASHOP_URL"
+key="$CLAUDE_PLUGIN_OPTION_PRESTASHOP_TOKEN"; [ -n "$key" ] || key="$PRESTASHOP_TOKEN"
 [ -n "$url" ] || { echo "missing PRESTASHOP_URL"; exit 1; }
 [ -n "$key" ] || { echo "missing PRESTASHOP_TOKEN"; exit 1; }
 url="${url%/}"; case "$url" in */api) ;; *) url="$url/api" ;; esac
@@ -61,7 +61,7 @@ B=$(cat .psctl/base); C=.psctl/curlrc
 
 # ps_req METHOD PATH [curl args...] — read. Prints XML; fails on HTTP >= 400.
 ps_req() {
-  local m="$1" p="${2#/}" code; shift 2
+  local a=("$@") code; local m="${a[0]}" p="${a[1]#/}"; shift 2
   code=$(curl -sS -g -K "$C" -X "$m" -o .psctl/last.xml -w '%{http_code}' "$@" "$B/$p") || code=000
   if [ "$code" = 000 ] || [ "$code" -ge 400 ]; then
     cat .psctl/last.xml >&2 2>/dev/null; printf '\nHTTP %s\n' "$code" >&2; return 1
@@ -74,7 +74,7 @@ ps_req() {
 #   PSCTL_DRY_RUN=1 -> print the mutation, send nothing.
 #   PUT/DELETE -> snapshot the current record first. Always -> audit line.
 ps_mut() {
-  local m="$1" p="${2#/}" body="${3:-}" snap=- code
+  local a=("$@") snap=- code; local m="${a[0]}" p="${a[1]#/}" body="${a[2]}"
   shift 2; [ $# -gt 0 ] && shift
   if [ "${PSCTL_DRY_RUN:-0}" = 1 ]; then
     echo "[dry-run] $m $B/$p ${body:+(body: $body)} (not executed)" >&2; return 0

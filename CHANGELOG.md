@@ -4,6 +4,11 @@
 All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Fixed
+- `references/api-calls.md` no longer contains text Claude Code would substitute if it loaded the file as a command, which the plugin directory rejected. Positional shell arguments are now read through an argument array, and the braced plugin-option variables are replaced by unbraced ones with an explicit fallback. Helper behaviour is unchanged.
+
 ## [0.4.0] — 2026-11-21
 
 First public release. The plugin now contains only Markdown and JSON, as required by the Claude plugin directory for non-verified organizations.
